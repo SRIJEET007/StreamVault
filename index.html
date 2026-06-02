@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="StreamVault – Watch the latest movies and TV shows for free. Stream anything, anywhere." />
+  <title>StreamVault – Free Movie & TV Streaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="logo" onclick="showHome()">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      StreamVault
+    </a>
+    <div class="nav-tabs">
+      <button id="tab-movies" class="tab active" onclick="switchTab('movies')">Movies</button>
+      <button id="tab-tv" class="tab" onclick="switchTab('tv')">TV Shows</button>
+    </div>
+    <div class="search-wrap">
+      <input id="search-input" type="text" placeholder="Search movies, shows…" autocomplete="off" />
+      <button id="search-btn" onclick="handleSearch()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+    <button id="settings-btn" title="TMDB API Key" onclick="openSettings()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-content">
+      <p class="hero-tag">Free. No ads. No sign-up.</p>
+      <h1>Watch Anything,<br/><span class="gradient-text">Anytime.</span></h1>
+      <p class="hero-sub">Stream thousands of movies and TV episodes instantly.</p>
+      <div class="hero-search">
+        <input id="hero-input" type="text" placeholder="Search a title…" autocomplete="off" />
+        <button onclick="heroSearch()">Search</button>
+      </div>
+    </div>
+    <div class="hero-blur"></div>
+  </section>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- BROWSE PAGE -->
+    <div id="page-browse">
+      <div class="section-header">
+        <h2 id="section-title">Latest Movies</h2>
+        <div class="page-controls">
+          <button id="prev-btn" onclick="changePage(-1)" disabled>&#8592; Prev</button>
+          <span id="page-indicator">Page 1</span>
+          <button id="next-btn" onclick="changePage(1)">Next &#8594;</button>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="loader" class="loader hidden">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <!-- SEARCH RESULTS PAGE -->
+    <div id="page-search" class="hidden">
+      <div class="section-header">
+        <h2 id="search-title">Search Results</h2>
+        <button class="back-btn" onclick="showBrowse()">&#8592; Back</button>
+      </div>
+      <div id="search-grid" class="grid"></div>
+      <div id="search-loader" class="loader hidden"><div class="spinner"></div></div>
+    </div>
+
+    <!-- PLAYER PAGE -->
+    <div id="page-player" class="hidden">
+      <button class="back-btn" onclick="closePlayer()">&#8592; Back</button>
+      <div id="player-info">
+        <img id="player-poster" src="" alt="" />
+        <div id="player-meta">
+          <h2 id="player-title"></h2>
+          <div class="meta-row">
+            <span id="player-year" class="badge"></span>
+            <span id="player-type" class="badge badge-accent"></span>
+            <span id="player-rating" class="badge badge-gold"></span>
+          </div>
+          <p id="player-overview"></p>
+          <!-- TV Season/Episode Picker -->
+          <div id="tv-picker" class="hidden">
+            <div class="picker-row">
+              <label>Season</label>
+              <select id="season-select" onchange="onSeasonChange()"></select>
+              <label>Episode</label>
+              <select id="episode-select" onchange="onEpisodeChange()"></select>
+            </div>
+          </div>
+          <!-- Subtitle language + Watch -->
+          <div class="watch-row">
+            <div class="sub-wrap">
+              <label for="lang-select">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Subtitles
+              </label>
+              <select id="lang-select" onchange="reloadEmbed()">
+                <option value="">Off</option>
+                <option value="en" selected>English</option>
+                <option value="hi">Hindi</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="pt">Portuguese</option>
+                <option value="ar">Arabic</option>
+                <option value="ja">Japanese</option>
+                <option value="ko">Korean</option>
+                <option value="zh">Chinese</option>
+                <option value="ru">Russian</option>
+                <option value="it">Italian</option>
+                <option value="tr">Turkish</option>
+              </select>
+            </div>
+            <button id="watch-btn" class="watch-btn" onclick="loadEmbed()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Watch Now
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="embed-wrap" class="hidden">
+        <div class="embed-toolbar">
+          <span id="embed-title-bar"></span>
+          <button class="fs-btn" onclick="goFullscreen()" title="Fullscreen">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            Fullscreen
+          </button>
+        </div>
+        <iframe id="embed-frame" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- API KEY MODAL -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="overlayClose(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <div class="modal-header">
+        <h3 id="modal-heading">TMDB API Key Required</h3>
+        <button class="modal-close" onclick="closeSettings()" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Search and metadata require a free <strong>TMDB API key</strong>.
+        Get yours in 30 seconds — it's completely free.
+      </p>
+      <ol class="modal-steps">
+        <li>Go to <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a></li>
+        <li>Create a free account if needed</li>
+        <li>Copy your <strong>API Key (v3 auth)</strong> and paste below</li>
+      </ol>
+      <input id="key-input" type="text" placeholder="Paste your TMDB API key here…" autocomplete="off" spellcheck="false" />
+      <div class="modal-actions">
+        <button class="modal-save" id="modal-save-btn" onclick="saveKey()">Save &amp; Continue</button>
+        <button class="modal-cancel" onclick="closeSettings()">Cancel</button>
+      </div>
+      <p id="key-status" class="key-status"></p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <footer>
+    <p>StreamVault &copy; 2026 &mdash; Powered by <a href="https://vidsrc.me" target="_blank" rel="noopener">VidSrc</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
